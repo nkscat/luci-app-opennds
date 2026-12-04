@@ -46,8 +46,13 @@ function fixture(directory, oldPointer = false) {
 	const source = path.join(directory, 'source');
 	fs.mkdirSync(path.join(official, 'src'), { recursive: true });
 	fs.mkdirSync(path.join(official, 'linux_openwrt/opennds'), { recursive: true });
+	//fs.writeFileSync(path.join(official, 'src/conf.h'), '#define VERSION "11.0.0"\n');
+	//fs.copyFileSync(path.join(repository, 'opennds/linux_openwrt/opennds/Makefile'), path.join(official, 'linux_openwrt/opennds/Makefile'));
+	const makefile = path.join(official, 'linux_openwrt/opennds/Makefile');
+	fs.copyFileSync(path.join(repository, 'opennds/linux_openwrt/opennds/Makefile'), makefile);
+	fs.writeFileSync(makefile, fs.readFileSync(makefile, 'utf8').replace(/^PKG_VERSION:=.*$/m, 'PKG_VERSION:=11.0.0'));
 	fs.writeFileSync(path.join(official, 'src/conf.h'), '#define VERSION "11.0.0"\n');
-	fs.copyFileSync(path.join(repository, 'opennds/linux_openwrt/opennds/Makefile'), path.join(official, 'linux_openwrt/opennds/Makefile'));
+
 	fs.mkdirSync(path.join(official, 'linux_openwrt/opennds/files/etc/config'), { recursive: true });
 	fs.writeFileSync(path.join(official, 'linux_openwrt/opennds/files/etc/config/opennds'),
 		read('opennds/linux_openwrt/opennds/files/etc/config/opennds').replace(/\r\n/g, '\n'));
