@@ -78,6 +78,7 @@ jobs:
             if (!expression.test(text)) throw Error('Missing official recipe field: ' + key);
             text = text.replace(expression, key + ':=' + value);
           }
+          text = text.replace(/^PKG_BUILD_DIR:=.*\r?$/m, '');
           text = text.replace(/^(PKG_HASH:=.*)$/m, '$1\nPKG_BUILD_DIR:=$(BUILD_DIR)/opennds-$(PKG_VERSION)');
           const config = fs.readFileSync('source/opennds/linux_openwrt/opennds/files/etc/config/opennds', 'utf8');
           if (config.split('#option enabled 0').length !== 2) throw Error('Missing or ambiguous disabled default marker');
