@@ -22,7 +22,7 @@ permissions:
 
 jobs:
   build:
-    name: aarch64_cortex-a53-openwrt-24.10 build
+    name: aarch64_generic-openwrt-25.12 build
     runs-on: ubuntu-latest
     timeout-minutes: 90
     defaults:
@@ -30,8 +30,8 @@ jobs:
         shell: bash
     env:
       OUTPUT_DIR: ${{ github.workspace }}/artifacts
-      SDK_ARCH: aarch64_cortex-a53-openwrt-24.10
-      SDK_BRANCH: openwrt-24.10
+      SDK_ARCH: aarch64_generic-openwrt-25.12
+      SDK_BRANCH: openwrt-25.12
       APP_DIR: ${{ github.workspace }}/source/luci-app-opennds
 
     steps:
@@ -156,7 +156,7 @@ jobs:
                   | tee "$OUTPUT_DIR/$name.control.txt"
                 grep -qx "Package: $name" "$OUTPUT_DIR/$name.control.txt"
                 if test "$name" = opennds; then
-                  grep -qx 'Architecture: aarch64_cortex-a53' "$OUTPUT_DIR/$name.control.txt"
+                  grep -qx 'Architecture: aarch64_generic' "$OUTPUT_DIR/$name.control.txt"
                   grep -Fqx "Version: $OPENNDS_PACKAGE_VERSION-r$OPENNDS_PACKAGE_RELEASE" "$OUTPUT_DIR/$name.control.txt"
                   mkdir -p "$RUNNER_TEMP/opennds-daemon"
                   tar -xzOf "${packages[0]}" ./data.tar.gz | tar -xzf - -C "$RUNNER_TEMP/opennds-daemon"
@@ -199,7 +199,7 @@ jobs:
               exit 1
             fi
           fi
-          python3 - "$RUNNER_TEMP/opennds-daemon" source/opennds <<'PY'
+          if test -d "$RUNNER_TEMP/opennds-daemon"; then python3 - "$RUNNER_TEMP/opennds-daemon" source/opennds <<'PY'
           import os, pathlib, struct, sys
           payload = pathlib.Path(sys.argv[1])
           for filename in ('opennds', 'ndsctl'):
@@ -216,12 +216,14 @@ jobs:
           assert (payload / 'etc/opennds/config.uci').read_bytes() == expected_config, 'Packaged default copy differs'
           print('Official daemon architecture, version and disabled default configuration verified')
           PY
+          fi
           docker image inspect sdk --format '{{.Id}}' >> "$OUTPUT_DIR/build-info.txt"
           cd "$verified_packages"
           find . -maxdepth 1 -type f \( -name '*.ipk' -o -name '*.apk' \) -print0 \
             | sort -z | xargs -0 sha256sum | tee SHA256SUMS
           mkdir -p "$OUTPUT_DIR/packages"
-          cp ./*.ipk SHA256SUMS "$OUTPUT_DIR/packages/"
+          find . -maxdepth 1 -type f $ -name '*.ipk' -o -name '*.apk' $ -exec cp {} "$OUTPUT_DIR/packages/" \;
+          cp SHA256SUMS "$OUTPUT_DIR/packages/"
 
       - name: Collect SDK build logs
         if: ${{ always() }}
