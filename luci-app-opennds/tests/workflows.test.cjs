@@ -172,5 +172,5 @@ test('SDK preparation preserves official source and disables only the packaged d
 	for (const name of ['etc/config/opennds', 'etc/opennds/config.uci'])
 		assert.ok(fs.readFileSync(path.join(staged, name)).equals(expected), 'Only the enabled default may change: ' + name);
 	assert.ok(fs.readFileSync(path.join(instance.child, configPath)).equals(originalConfig), 'Installation must not modify the official configuration');
-	assert.match(fs.readFileSync(environment, 'utf8'), /OPENNDS_PACKAGE_RELEASE=.*\.default0\n/);
+	assert.match(fs.readFileSync(environment, 'utf8'), /OPENNDS_PACKAGE_RELEASE=\d+\n/);
 }));
