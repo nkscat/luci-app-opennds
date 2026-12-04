@@ -29,6 +29,7 @@ chmod 755 "$fixture/lib.sh" "$fixture/bin/"* "$fixture/interface.sh"
 sed "s|/usr/lib/opennds/libopennds.sh|$fixture/lib.sh|g" "$app/root/usr/check_reauth_interval.sh" > "$fixture/reauth.sh"
 sed -e "s|/usr/lib/opennds/libopennds.sh|$fixture/lib.sh|g" \
 	-e "s|/usr/lib/opennds/get_client_interface.sh|$fixture/interface.sh|g" \
+	-e "s|/usr/lib/opennds/check_reauth_interval.sh|$fixture/reauth.sh|g" \
 	-e "s|/usr/check_reauth_interval.sh|$fixture/reauth.sh|g" \
 	-e "s|mountpoint=\"/tmp\"|mountpoint=\"$fixture/native\"|" \
 	-e 's|tempdir="/tmp /run /var"|tempdir=""|' \
