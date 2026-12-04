@@ -71,7 +71,7 @@ jobs:
           if (!text.includes('PKG_VERSION:=' + version + '\n')) throw Error('Official recipe version differs from source');
           const release = text.match(/^PKG_RELEASE:=(\S+)$/m)?.[1];
           if (!release) throw Error('Missing official package release');
-          const packageRelease = release + '.git' + timestamp + '.' + sha.slice(0, 12) + '.default0';
+          const packageRelease = String(timestamp);
           const fields = { PKG_SOURCE: filename, PKG_SOURCE_URL: 'file:///feed/.sources', PKG_HASH: hash, PKG_RELEASE: packageRelease };
           for (const [key, value] of Object.entries(fields)) {
             const expression = new RegExp('^' + key + ':=.*$', 'm');
