@@ -222,7 +222,9 @@ jobs:
           find . -maxdepth 1 -type f \( -name '*.ipk' -o -name '*.apk' \) -print0 \
             | sort -z | xargs -0 sha256sum | tee SHA256SUMS
           mkdir -p "$OUTPUT_DIR/packages"
-          find . -maxdepth 1 -type f $ -name '*.ipk' -o -name '*.apk' $ -exec cp {} "$OUTPUT_DIR/packages/" \;
+          for f in ./*.apk ./*.ipk; do
+            if test -e "$f"; then cp "$f" "$OUTPUT_DIR/packages/"; fi
+          done
           cp SHA256SUMS "$OUTPUT_DIR/packages/"
 
       - name: Collect SDK build logs
